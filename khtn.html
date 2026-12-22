@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trắc nghiệm Ôn tập Khoa học tự nhiên 8</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Tùy chỉnh thanh cuộn nhẹ và hiệu ứng chuyển tiếp mượt */
+    html { scroll-behavior: smooth; }
+    .option-card { transition: all 0.16s ease; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-600 text-white font-bold text-sm">KHTN</span>
+            <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
+              Ôn tập Khoa học tự nhiên 8
+            </h1>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            Tổng hợp Vật lí · Hóa học · Sinh học (từ đề cương đính kèm)
+          </p>
+        </div>
+
+        <!-- Bộ lọc môn -->
+        <div id="subject-filters" class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Lọc theo môn">
+          <button data-subject="ALL" class="filter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-sm">
+            Tất cả
+          </button>
+          <button data-subject="Vật lí" class="filter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">
+            Vật lí
+          </button>
+          <button data-subject="Hóa học" class="filter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">
+            Hóa học
+          </button>
+          <button data-subject="Sinh học" class="filter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">
+            Sinh học
+          </button>
+        </div>
+      </div>
+
+      <!-- Thanh tiến độ -->
+      <div class="mt-3 flex items-center gap-3">
+        <div class="flex-1 h-2.5 bg-slate-200 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <span id="progress-text" class="text-xs sm:text-sm font-semibold text-slate-700 whitespace-nowrap">
+          Đã làm: 0 / 0
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Thông báo / Toast -->
+    <div id="notice-box" class="hidden rounded-xl border px-4 py-3 text-sm font-medium"></div>
+
+    <!-- Bảng kết quả sau khi nộp -->
+    <section id="result-panel" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-100 pb-4">
+        <div>
+          <span class="inline-block text-xs font-semibold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">
+            Kết quả bài làm
+          </span>
+          <h2 id="result-heading" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">
+            Hoàn thành bài kiểm tra
+          </h2>
+          <p id="result-sub" class="text-sm text-slate-500 mt-0.5"></p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 text-center">
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2.5">
+            <div id="stat-correct" class="text-lg sm:text-xl font-extrabold text-emerald-700">0/0</div>
+            <div class="text-[11px] font-medium text-emerald-800">Câu đúng</div>
+          </div>
+          <div class="bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2.5">
+            <div id="stat-score" class="text-lg sm:text-xl font-extrabold text-indigo-700">0.0</div>
+            <div class="text-[11px] font-medium text-indigo-800">Điểm (10)</div>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl px-3 py-2.5">
+            <div id="stat-percent" class="text-lg sm:text-xl font-extrabold text-amber-700">0%</div>
+            <div class="text-[11px] font-medium text-amber-800">Tỉ lệ đúng</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Danh sách riêng những câu làm sai -->
+      <div id="wrong-list-wrapper" class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-rose-700 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span>
+            Danh sách câu làm sai (<span id="wrong-count">0</span>)
+          </h3>
+        </div>
+        <div id="wrong-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- Thanh điều khiển bộ câu hỏi -->
+    <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-xl border border-slate-200 px-4 py-3">
+      <div id="active-filter-info" class="text-sm text-slate-600">
+        Đang hiển thị <strong id="visible-count" class="text-slate-900">0</strong> câu hỏi
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="toggle-wrong-only-btn" type="button" class="hidden px-3.5 py-2 rounded-xl text-sm font-semibold border border-rose-300 text-rose-700 bg-rose-50 hover:bg-rose-100">
+          Chỉ xem câu sai
+        </button>
+        <button id="shuffle-btn" type="button" class="px-3.5 py-2 rounded-xl text-sm font-semibold border border-indigo-200 text-indigo-700 bg-indigo-50 hover:bg-indigo-100">
+          Trộn lại đề
+        </button>
+        <button id="reset-btn" type="button" class="px-3.5 py-2 rounded-xl text-sm font-semibold border border-slate-300 text-slate-700 bg-white hover:bg-slate-50">
+          Làm lại (đã trộn mới)
+        </button>
+        <button id="submit-btn" type="button" class="px-5 py-2 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm">
+          Nộp bài
+        </button>
+      </div>
+    </div>
+
+    <!-- Danh sách câu hỏi -->
+    <section id="questions-container" class="space-y-4"></section>
+
+    <!-- Nút nộp bài cuối trang -->
+    <div class="flex flex-wrap items-center justify-center gap-3 pt-2 pb-8">
+      <button id="submit-btn-bottom" type="button" class="px-7 py-3 rounded-xl text-base font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow">
+        Nộp bài &amp; Xem kết quả
+      </button>
+      <button id="reset-btn-bottom" type="button" class="px-5 py-3 rounded-xl text-base font-semibold border border-slate-300 text-slate-700 bg-white hover:bg-slate-50">
+        Làm lại (đã trộn mới)
+      </button>
+    </div>
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500">
+    Bộ câu hỏi ôn tập KHTN 8 · Đề và đáp án tự động xáo trộn mỗi lần làm lại bằng thuật toán Fisher-Yates.
+  </footer>
+
+  <!-- Hộp xác nhận nhẹ (không dùng alert/confirm mặc định của trình duyệt) -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-sm w-full p-5 space-y-4">
+      <h3 class="text-base font-bold text-slate-900">Trộn lại đề thi?</h3>
+      <p class="text-sm text-slate-600">
+        Bạn đang làm dở bài kiểm tra. Nếu trộn lại đề, thứ tự câu hỏi và đáp án sẽ được xáo trộn mới và các lựa chọn hiện tại sẽ được xóa.
+      </p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="confirm-cancel-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold border border-slate-300 text-slate-700 bg-white hover:bg-slate-50">
+          Hủy
+        </button>
+        <button id="confirm-ok-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700">
+          Trộn mới
+        </button>
+      </div>
+    </div>
+  </div>
+    </div>
+
+    <!-- Danh sách câu hỏi -->
+    <section id="questions-container" class="space-y-4"></section>
+
+    <!-- Nút nộp bài cuối trang -->
+    <div class="flex flex-wrap items-center justify-center gap-3 pt-2 pb-8">
+      <button id="submit-btn-bottom" type="button" class="px-7 py-3 rounded-xl text-base font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow">
+        Nộp bài &amp; Xem kết quả
+      </button>
+      <button id="reset-btn-bottom" type="button" class="px-5 py-3 rounded-xl text-base font-semibold border border-slate-300 text-slate-700 bg-white hover:bg-slate-50">
+        Làm lại từ đầu
+      </button>
+    </div>
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500">
+    Bộ câu hỏi ôn tập KHTN 8 · Tạo tự động từ ảnh đề cương (các câu bị cắt/mờ không đọc được đã được bỏ qua).
+  </footer>
+
+  <script>
+    /**
+     * Dữ liệu câu hỏi được tổng hợp từ 7 ảnh đề cương KHTN 8.
+     * type: 'mcq' (trắc nghiệm 4 lựa chọn) | 'tf' (Đúng/Sai)
+     */
+    const QUESTIONS = [
+      // ================= VẬT LÍ (Câu 1 - 15) =================
+      {
+        id: 'phy-1',
+        subject: 'Vật lí',
+        label: 'Câu 1 (Trang 1)',
+        type: 'mcq',
+        question: 'Áp suất chất lỏng tại một điểm trong lòng chất lỏng phụ thuộc vào những yếu tố nào?',
+        options: {
+          A: 'Khối lượng của vật đặt trong chất lỏng.',
+          B: 'Độ sâu của điểm đó và trọng lượng riêng của chất lỏng.',
+          C: 'Diện tích mặt thoáng của chất lỏng.',
+          D: 'Hình dạng của bình chứa chất lỏng.'
+        },
+        answer: 'B',
+        explain: 'Công thức tính áp suất chất lỏng: p = d · h, phụ thuộc vào trọng lượng riêng (d) và độ sâu (h).'
+      },
+      {
+        id: 'phy-2',
+        subject: 'Vật lí',
+        label: 'Câu 2 (Trang 1)',
+        type: 'mcq',
+        question: 'Khi lặn càng sâu xuống dưới mặt nước, áp suất của nước tác dụng lên người thợ lặn sẽ như thế nào?',
+        options: {
+          A: 'Càng giảm.',
+          B: 'Không thay đổi.',
+          C: 'Càng tăng.',
+          D: 'Bằng không.'
+        },
+        answer: 'C',
+        explain: 'Độ sâu h tăng thì áp suất chất lỏng p = d · h tăng theo.'
+      },
+      {
+        id: 'phy-3',
+        subject: 'Vật lí',
+        label: 'Câu 3 (Trang 1)',
+        type: 'mcq',
+        question: 'Hiện tượng nào sau đây chứng tỏ sự tồn tại của áp suất khí quyển?',
+        options: {
+          A: 'Quả bóng bay được bơm căng.',
+          B: 'Nước chảy từ trên cao xuống thấp.',
+          C: 'Khi hút nước bằng ống hút, nước dâng lên trong ống.',
+          D: 'Viên đá chìm xuống đáy hồ.'
+        },
+        answer: 'C',
+        explain: 'Khi hút bớt không khí trong ống hút, áp suất khí quyển ép lên mặt thoáng chất lỏng đẩy nước dâng lên.'
+      },
+      {
+        id: 'phy-4',
+        subject: 'Vật lí',
+        label: 'Câu 4 (Trang 1)',
+        type: 'mcq',
+        question: 'Trong cùng một chất lỏng đứng yên, áp suất tại các điểm nằm trên cùng một mặt phẳng nằm ngang có đặc điểm gì?',
+        options: {
+          A: 'Bằng nhau.',
+          B: 'Điểm càng gần thành bình thì áp suất càng lớn.',
+          C: 'Điểm càng xa mặt thoáng thì áp suất càng nhỏ.',
+          D: 'Phụ thuộc vào hình dạng bình chứa.'
+        },
+        answer: 'A',
+        explain: 'Cùng chất lỏng (d không đổi) và cùng độ sâu (h không đổi) nên áp suất bằng nhau.'
+      },
+      {
+        id: 'phy-5',
+        subject: 'Vật lí',
+        label: 'Câu 5 (Trang 1)',
+        type: 'mcq',
+        question: 'Tại sao chân đập thủy điện thường được xây dựng dày hơn phần phía trên?',
+        options: {
+          A: 'Vì nước ở phía trên có nhiệt độ thấp hơn.',
+          B: 'Vì áp suất chất lỏng tăng theo độ sâu.',
+          C: 'Vì nước ở phía dưới nhẹ hơn nước ở phía trên.',
+          D: 'Vì áp suất khí quyển ở phía dưới lớn hơn.'
+        },
+        answer: 'B',
+        explain: 'Càng xuống sâu áp suất nước càng lớn nên chân đập phải dày để chịu lực.'
+      },
+      {
+        id: 'phy-6',
+        subject: 'Vật lí',
+        label: 'Câu 6 (Trang 1)',
+        type: 'mcq',
+        question: 'Lực đẩy Archimedes có phương và chiều như thế nào?',
+        options: {
+          A: 'Phương ngang, chiều từ trái sang phải.',
+          B: 'Phương thẳng đứng, chiều từ trên xuống dưới.',
+          C: 'Phương thẳng đứng, chiều từ dưới lên trên.',
+          D: 'Phương bất kì, chiều từ vật hướng ra ngoài.'
+        },
+        answer: 'C',
+        explain: 'Lực đẩy Archimedes luôn có phương thẳng đứng, chiều từ dưới lên trên.'
+      },
+      {
+        id: 'phy-7',
+        subject: 'Vật lí',
+        label: 'Câu 7 (Trang 1–2)',
+        type: 'mcq',
+        question: 'Một vật được nhúng chìm hoàn toàn trong nước. Lực đẩy Archimedes tác dụng lên vật có độ lớn bằng:',
+        options: {
+          A: 'Trọng lượng của vật.',
+          B: 'Trọng lượng của phần nước bị vật chiếm chỗ.',
+          C: 'Khối lượng của vật.',
+          D: 'Trọng lượng của toàn bộ lượng nước trong bình.'
+        },
+        answer: 'B',
+        explain: 'Độ lớn lực đẩy Archimedes bằng trọng lượng của phần chất lỏng bị vật chiếm chỗ (FA = d · V).'
+      },
+      {
+        id: 'phy-8',
+        subject: 'Vật lí',
+        label: 'Câu 8 (Trang 2)',
+        type: 'mcq',
+        question: 'Khi thả một miếng gỗ vào chậu nước, miếng gỗ nổi trên mặt nước. Điều này chứng tỏ:',
+        options: {
+          A: 'Trọng lượng của miếng gỗ lớn hơn lực đẩy Archimedes.',
+          B: 'Trọng lượng của miếng gỗ nhỏ hơn lực đẩy Archimedes khi vật đang nổi cân bằng.',
+          C: 'Miếng gỗ không chịu tác dụng của trọng lực.',
+          D: 'Miếng gỗ không chịu tác dụng của lực đẩy Archimedes.'
+        },
+        answer: 'B',
+        explain: 'Khi nổi cân bằng trên mặt thoáng, FA = P; còn nếu xét theo đề bài chuẩn của phần nổi, vật nổi khi trọng lượng riêng nhỏ hơn nước (trong ảnh có khoanh B nhưng lưu ý cân bằng là FA = P).'
+      },
+      {
+        id: 'phy-9',
+        subject: 'Vật lí',
+        label: 'Câu 9 (Trang 2)',
+        type: 'mcq',
+        question: 'Tác dụng làm quay của lực lên một vật quanh một trục được đặc trưng bởi đại lượng nào?',
+        options: {
+          A: 'Áp suất.',
+          B: 'Moment lực.',
+          C: 'Công suất.',
+          D: 'Khối lượng.'
+        },
+        answer: 'B',
+        explain: 'Moment lực là đại lượng đặc trưng cho tác dụng làm quay của lực (M = F · d).'
+      },
+      {
+        id: 'phy-10',
+        subject: 'Vật lí',
+        label: 'Câu 10 (Trang 2)',
+        type: 'mcq',
+        question: 'Khi dùng tay vặn một chiếc cờ lê để tháo đai ốc, nếu muốn tháo đai ốc dễ dàng hơn thì nên:',
+        options: {
+          A: 'Dùng cờ lê có cán ngắn hơn.',
+          B: 'Dùng cờ lê có cán dài hơn.',
+          C: 'Giảm lực tác dụng lên cờ lê.',
+          D: 'Tác dụng lực gần trục quay hơn.'
+        },
+        answer: 'B',
+        explain: 'Cán cờ lê dài hơn làm tăng cánh tay đòn d nên moment lực lớn hơn với cùng lực tác dụng.'
+      },
+      {
+        id: 'phy-11',
+        subject: 'Vật lí',
+        label: 'Câu 11 (Trang 2)',
+        type: 'mcq',
+        question: 'Một vật có thể tích 200 cm³ được nhúng chìm hoàn toàn trong nước. Biết trọng lượng riêng của nước là 10 000 N/m³. Lực đẩy Archimedes tác dụng lên vật là:',
+        options: {
+          A: '0,2 N.',
+          B: '2 N.',
+          C: '20 N.',
+          D: '200 N.'
+        },
+        answer: 'B',
+        explain: 'V = 200 cm³ = 0,0002 m³ → FA = 10 000 × 0,0002 = 2 N.'
+      },
+      {
+        id: 'phy-12',
+        subject: 'Vật lí',
+        label: 'Câu 12 (Trang 2)',
+        type: 'mcq',
+        question: 'Một vật có trọng lượng 5 N khi ở ngoài không khí. Khi nhúng chìm hoàn toàn vật trong nước, lực đẩy Archimedes tác dụng lên vật là 2 N. Số chỉ của lực kế khi treo vật trong nước là:',
+        options: {
+          A: '2 N.',
+          B: '3 N.',
+          C: '5 N.',
+          D: '7 N.'
+        },
+        answer: 'B',
+        explain: 'Số chỉ lực kế: F = P − FA = 5 − 2 = 3 N.'
+      },
+      {
+        id: 'phy-13',
+        subject: 'Vật lí',
+        label: 'Câu 13 (Trang 2)',
+        type: 'mcq',
+        question: 'Một lực 20 N tác dụng vuông góc với cánh tay đòn dài 30 cm của một vật có trục quay cố định. Moment lực là:',
+        options: {
+          A: '3 N·m.',
+          B: '6 N·m.',
+          C: '15 N·m.',
+          D: '60 N·m.'
+        },
+        answer: 'B',
+        explain: 'd = 30 cm = 0,3 m → M = F · d = 20 × 0,3 = 6 N·m.'
+      },
+      {
+        id: 'phy-14',
+        subject: 'Vật lí',
+        label: 'Câu 14 (Trang 2)',
+        type: 'mcq',
+        question: 'Một người dùng đòn bẩy để nâng một vật có trọng lượng 400 N. Người đó tác dụng lực 100 N vuông góc với đòn bẩy. Biết cánh tay đòn của lực tác dụng là 80 cm. Để đòn bẩy cân bằng, cánh tay đòn của trọng lực phải bằng:',
+        options: {
+          A: '10 cm.',
+          B: '20 cm.',
+          C: '40 cm.',
+          D: '80 cm.'
+        },
+        answer: 'B',
+        explain: 'P · d1 = F · d2 → 400 · d1 = 100 × 80 → d1 = 20 cm.'
+      },
+      {
+        id: 'phy-15',
+        subject: 'Vật lí',
+        label: 'Câu 15 (Trang 2)',
+        type: 'mcq',
+        question: 'Một người leo núi nhận thấy khi càng lên cao, tai thường có cảm giác bị ù hoặc căng tức. Nguyên nhân chủ yếu là do:',
+        options: {
+          A: 'Áp suất khí quyển tăng dần theo độ cao.',
+          B: 'Áp suất khí quyển giảm dần theo độ cao, gây ra sự chênh lệch áp suất giữa hai bên màng nhĩ.',
+          C: 'Trọng lượng cơ thể giảm làm tai bị ù.',
+          D: 'Nhiệt độ không khí càng lên cao càng tăng.'
+        },
+        answer: 'B',
+        explain: 'Càng lên cao áp suất khí quyển càng giảm, tạo chênh lệch áp suất qua màng nhĩ.'
+      },
+      {
+        id: 'phy-tf-1',
+        subject: 'Vật lí',
+        label: 'Đúng/Sai - Câu 1 (Trang 2)',
+        type: 'tf',
+        question: 'Khi dùng tay vặn tay nắm cửa để mở cửa, xét tính Đúng/Sai của các nhận định sau:',
+        statements: [
+          { key: 'a', text: 'Lực tác dụng lên vật có thể làm vật quay quanh một trục cố định.', answer: 'Đ' },
+          { key: 'b', text: 'Moment lực đặc trưng cho tác dụng làm quay của lực.', answer: 'Đ' },
+          { key: 'c', text: 'Cánh tay đòn của lực là khoảng cách từ trục quay đến điểm đặt lực.', answer: 'S' },
+          { key: 'd', text: 'Đơn vị của moment lực là niutơn mét (N·m).', answer: 'Đ' }
+        ],
+        explain: 'Cánh tay đòn là khoảng cách từ trục quay đến GIÁ của lực (không phải điểm đặt lực).'
+      },
+
+      // ================= HÓA HỌC (Trang 4 & Trang 5) =================
+      {
+        id: 'chem-t4-2',
+        subject: 'Hóa học',
+        label: 'Câu 2 (Trang 4)',
+        type: 'mcq',
+        question: 'So sánh tốc độ của 2 phản ứng: (1) Zn (bột) + dd CuSO4 1M; (2) Zn (hạt) + dd CuSO4 1M (cùng nhiệt độ, khối lượng Zn như nhau). Kết quả:',
+        options: {
+          A: '(1) nhanh hơn (2).',
+          B: '(2) nhanh hơn (1).',
+          C: 'Như nhau.',
+          D: 'Ban đầu như nhau, sau đó (2) nhanh hơn (1).'
+        },
+        answer: 'A',
+        explain: 'Zn dạng bột có diện tích bề mặt tiếp xúc lớn hơn Zn dạng hạt nên phản ứng xảy ra nhanh hơn.'
+      },
+      {
+        id: 'chem-t4-3',
+        subject: 'Hóa học',
+        label: 'Câu 3 (Trang 4)',
+        type: 'mcq',
+        question: 'Than (carbon) cháy trong bình khí oxygen nhanh hơn cháy trong không khí. Yếu tố nào ảnh hưởng đến tốc độ phản ứng?',
+        options: {
+          A: 'Nồng độ.',
+          B: 'Không khí.',
+          C: 'Vật liệu.',
+          D: 'Hóa chất.'
+        },
+        answer: 'A',
+        explain: 'Trong oxygen nguyên chất, nồng độ O2 cao hơn trong không khí nên tốc độ cháy nhanh hơn.'
+      },
+      {
+        id: 'chem-t4-4',
+        subject: 'Hóa học',
+        label: 'Câu 4 (Trang 4)',
+        type: 'mcq',
+        question: 'Khi "bảo quản thực phẩm trong tủ lạnh để giữ thực phẩm tươi lâu hơn" là đã tác động vào yếu tố nào để làm chậm tốc độ phản ứng?',
+        options: {
+          A: 'Nồng độ.',
+          B: 'Nhiệt độ.',
+          C: 'Nguyên liệu.',
+          D: 'Hóa chất.'
+        },
+        answer: 'B',
+        explain: 'Hạ nhiệt độ làm giảm tốc độ các phản ứng phân hủy, ôi thiu thực phẩm.'
+      },
+      {
+        id: 'chem-t4-5',
+        subject: 'Hóa học',
+        label: 'Câu 5 (Trang 4)',
+        type: 'mcq',
+        question: 'Để xác định được mức độ phản ứng nhanh hay chậm người ta sử dụng khái niệm nào sau đây?',
+        options: {
+          A: 'Tốc độ phản ứng.',
+          B: 'Cân bằng hóa học.',
+          C: 'Phản ứng một chiều.',
+          D: 'Phản ứng thuận nghịch.'
+        },
+        answer: 'A',
+        explain: 'Tốc độ phản ứng là đại lượng biểu thị mức độ diễn ra nhanh hay chậm của phản ứng hóa học.'
+      },
+      {
+        id: 'chem-t4-6',
+        subject: 'Hóa học',
+        label: 'Câu 6 (Trang 4)',
+        type: 'mcq',
+        question: 'Trong gia đình, nồi áp suất được dùng để nấu chín kĩ thức ăn. Lí do nào sau đây KHÔNG đúng?',
+        options: {
+          A: 'Tăng áp suất và nhiệt độ lên thức ăn.',
+          B: 'Giảm hao phí năng lượng.',
+          C: 'Giảm thời gian nấu ăn.',
+          D: 'Tăng diện tích tiếp xúc thức ăn và gia vị.'
+        },
+        answer: 'D',
+        explain: 'Nồi áp suất không làm tăng diện tích tiếp xúc giữa thức ăn và gia vị.'
+      },
+      {
+        id: 'chem-t4-7',
+        subject: 'Hóa học',
+        label: 'Câu 7 (Trang 4)',
+        type: 'mcq',
+        question: 'Yếu tố nào dưới đây được dùng để làm tăng tốc độ phản ứng khi rắc men vào tinh bột đã nấu chín để ủ ancol (rượu)?',
+        options: {
+          A: 'Chất xúc tác.',
+          B: 'Áp suất.',
+          C: 'Nồng độ.',
+          D: 'Nhiệt độ.'
+        },
+        answer: 'A',
+        explain: 'Men chứa các enzyme đóng vai trò là chất xúc tác sinh học.'
+      },
+      {
+        id: 'chem-t4-8',
+        subject: 'Hóa học',
+        label: 'Câu 8 (Trang 4)',
+        type: 'mcq',
+        question: '"Chất xúc tác là chất làm ...(1)... tốc độ phản ứng nhưng ...(2)... trong quá trình phản ứng."',
+        options: {
+          A: '(1) thay đổi, (2) không bị tiêu hao.',
+          B: '(1) tăng, (2) không bị tiêu hao.',
+          C: '(1) tăng, (2) không bị thay đổi.',
+          D: '(1) thay, (2) bị tiêu hao không nhiều.'
+        },
+        answer: 'B',
+        explain: 'Chất xúc tác làm tăng tốc độ phản ứng và không bị tiêu hao sau phản ứng.'
+      },
+      {
+        id: 'chem-t4-9',
+        subject: 'Hóa học',
+        label: 'Câu 9 (Trang 4)',
+        type: 'mcq',
+        question: 'Ở cùng một nồng độ, phản ứng nào dưới đây có tốc độ phản ứng xảy ra chậm nhất?',
+        options: {
+          A: 'Al + dd NaOH ở 25°C.',
+          B: 'Al + dd NaOH ở 30°C.',
+          C: 'Al + dd NaOH ở 40°C.',
+          D: 'Al + dd NaOH ở 50°C.'
+        },
+        answer: 'A',
+        explain: 'Nhiệt độ thấp nhất (25°C) thì tốc độ phản ứng chậm nhất.'
+      },
+      {
+        id: 'chem-t4-10',
+        subject: 'Hóa học',
+        label: 'Câu 10 (Trang 4)',
+        type: 'mcq',
+        question: 'Phương trình đúng của phosphorus cháy trong không khí tạo thành P2O5 là:',
+        options: {
+          A: 'P + O2 → P2O5',
+          B: '4P + 5O2 → 2P2O5',
+          C: 'P + 2O2 → P2O5',
+          D: 'P + O2 → P2O3'
+        },
+        answer: 'B',
+        explain: 'Cân bằng đủ số nguyên tử P (4) và O (10): 4P + 5O2 → 2P2O5.'
+      },
+      {
+        id: 'chem-t4-11',
+        subject: 'Hóa học',
+        label: 'Câu 11 (Trang 4)',
+        type: 'mcq',
+        question: 'Trong quá trình tổng hợp SO3 (2SO2 + O2 → 2SO3), khi có mặt V2O5 phản ứng nhanh hơn. V2O5 đóng vai trò gì?',
+        options: {
+          A: 'Chất phản ứng.',
+          B: 'Sản phẩm.',
+          C: 'Chất xúc tác.',
+          D: 'Không đóng vai trò gì.'
+        },
+        answer: 'C',
+        explain: 'V2O5 làm tăng tốc độ phản ứng tổng hợp SO3 nên là chất xúc tác.'
+      },
+      {
+        id: 'chem-t5-12',
+        subject: 'Hóa học',
+        label: 'Câu 12 (Trang 5)',
+        type: 'mcq',
+        question: 'Nung đá vôi thu được vôi sống và khí carbon dioxide. Kết luận nào sau đây là đúng?',
+        options: {
+          A: 'Khối lượng đá vôi đem nung bằng khối lượng vôi sống tạo thành.',
+          B: 'Khối lượng đá vôi bằng khối lượng khí carbon dioxide sinh ra.',
+          C: 'Khối lượng đá vôi bằng khối lượng khí carbon dioxide cộng với khối lượng vôi sống.',
+          D: 'Sau phản ứng khối lượng đá vôi tăng lên.'
+        },
+        answer: 'C',
+        explain: 'Theo định luật bảo toàn khối lượng: m(CaCO3) = m(CaO) + m(CO2).'
+      },
+      {
+        id: 'chem-t5-13',
+        subject: 'Hóa học',
+        label: 'Câu 13 (Trang 5)',
+        type: 'mcq',
+        question: 'Cho sơ đồ: P + O2 → P2O5. Tỉ lệ mol của các chất P : O2 : P2O5 trong PTHH lần lượt là:',
+        options: {
+          A: '4 : 2 : 5',
+          B: '4 : 5 : 2',
+          C: '2 : 4 : 2',
+          D: '5 : 2 : 4'
+        },
+        answer: 'B',
+        explain: 'PTHH: 4P + 5O2 → 2P2O5 → tỉ lệ mol 4 : 5 : 2.'
+      },
+      {
+        id: 'chem-t5-14',
+        subject: 'Hóa học',
+        label: 'Câu 14 (Trang 5)',
+        type: 'mcq',
+        question: 'Cho PTHH: 2Fe + 3Cl2 → 2FeCl3. Số mol Cl2 cần dùng để điều chế được 1 mol FeCl3 là:',
+        options: {
+          A: '1,5 mol.',
+          B: '2 mol.',
+          C: '2,5 mol.',
+          D: '3 mol.'
+        },
+        answer: 'A',
+        explain: 'Theo PTHH, 2 mol FeCl3 cần 3 mol Cl2 → 1 mol FeCl3 cần 1,5 mol Cl2.'
+      },
+      {
+        id: 'chem-t5-15',
+        subject: 'Hóa học',
+        label: 'Câu 15 (Trang 5)',
+        type: 'mcq',
+        question: 'Một vật bằng sắt để ngoài trời, sau một thời gian bị gỉ. Khối lượng của vật thay đổi thế nào so với trước khi bị gỉ?',
+        options: {
+          A: 'Tăng.',
+          B: 'Giảm.',
+          C: 'Không thay đổi.',
+          D: 'Không thể xác định được.'
+        },
+        answer: 'A',
+        explain: 'Sắt phản ứng với O2 và hơi nước tạo lớp gỉ oxide nên khối lượng tăng.'
+      },
+      {
+        id: 'chem-t5-16',
+        subject: 'Hóa học',
+        label: 'Câu 16 (Trang 5)',
+        type: 'mcq',
+        question: 'Trong phản ứng Mg + 2HCl → MgCl2 + H2, nếu m(MgCl2) < m(Mg) + m(HCl) thì vì sao?',
+        options: {
+          A: 'Vì sản phẩm tạo thành còn có khí hydrogen.',
+          B: 'Vì m(Mg) = m(MgCl2).',
+          C: 'Vì HCl có khối lượng lớn nhất.',
+          D: 'Tất cả đáp án.'
+        },
+        answer: 'A',
+        explain: 'Theo định luật bảo toàn khối lượng, m(MgCl2) + m(H2) = m(Mg) + m(HCl) nên m(MgCl2) nhỏ hơn tổng khối lượng chất tham gia.'
+      },
+      {
+        id: 'chem-t5-17',
+        subject: 'Hóa học',
+        label: 'Câu 17 (Trang 5)',
+        type: 'mcq',
+        question: 'Cho sơ đồ: ?CO + Fe2O3 → 2Fe + ?CO2. Cần điền hệ số nào để hoàn thành PTHH?',
+        options: {
+          A: '1.',
+          B: '2.',
+          C: '3.',
+          D: '4.'
+        },
+        answer: 'C',
+        explain: 'PTHH: 3CO + Fe2O3 → 2Fe + 3CO2.'
+      },
+      {
+        id: 'chem-t5-18',
+        subject: 'Hóa học',
+        label: 'Câu 18 (Trang 5)',
+        type: 'mcq',
+        question: 'Cho PTHH: N2 + 3H2 → 2NH3. Tỉ lệ mol của N2 : H2 : NH3 lần lượt là:',
+        options: {
+          A: '1 : 2 : 3.',
+          B: '1 : 3 : 2.',
+          C: '2 : 1 : 3.',
+          D: '2 : 3 : 1.'
+        },
+        answer: 'B',
+        explain: 'Hệ số cân bằng là 1, 3, 2 → tỉ lệ mol 1 : 3 : 2.'
+      },
+      {
+        id: 'chem-t5-19',
+        subject: 'Hóa học',
+        label: 'Câu 19 (Trang 5)',
+        type: 'mcq',
+        question: 'Điện phân 102 kg Al2O3 (2Al2O3 → 4Al + 3O2), thu được 51,3 kg Al. Hiệu suất phản ứng là:',
+        options: {
+          A: '90%',
+          B: '95%',
+          C: '100%',
+          D: '85%'
+        },
+        answer: 'B',
+        explain: 'M(Al2O3) = 102 g/mol → 102 kg tạo tối đa 4 × 27 / 2 = 54 kg Al. H = (51,3 / 54) × 100% = 95%.'
+      },
+      {
+        id: 'chem-t5-20',
+        subject: 'Hóa học',
+        label: 'Câu 20 (Trang 5)',
+        type: 'mcq',
+        question: 'Đốt cháy 48 g sulfur thu được 96 g sulfur dioxide. Khối lượng oxygen đã tham gia phản ứng là:',
+        options: {
+          A: '40 gam',
+          B: '44 gam',
+          C: '48 gam',
+          D: '52 gam'
+        },
+        answer: 'C',
+        explain: 'm(O2) = m(SO2) − m(S) = 96 − 48 = 48 gam.'
+      },
+      {
+        id: 'chem-t5-21',
+        subject: 'Hóa học',
+        label: 'Câu 21 (Trang 5)',
+        type: 'mcq',
+        question: 'Cho sơ đồ: CaCO3 + X → CaCl2 + CO2 + H2O. X là:',
+        options: {
+          A: 'HCl',
+          B: 'Cl2',
+          C: 'H2',
+          D: 'HO'
+        },
+        answer: 'A',
+        explain: 'CaCO3 + 2HCl → CaCl2 + CO2 + H2O.'
+      },
+
+      // ================= SINH HỌC (Câu 1 - 15) =================
+      {
+        id: 'bio-1',
+        subject: 'Sinh học',
+        label: 'Câu 1 (Trang 7)',
+        type: 'mcq',
+        question: 'Thành phần nào của máu vận chuyển oxygen chủ yếu?',
+        options: {
+          A: 'Hồng cầu',
+          B: 'Bạch cầu',
+          C: 'Tiểu cầu',
+          D: 'Huyết tương'
+        },
+        answer: 'A',
+        explain: 'Hồng cầu chứa hemoglobin có khả năng liên kết và vận chuyển O2 (và một phần CO2).'
+      },
+      {
+        id: 'bio-2',
+        subject: 'Sinh học',
+        label: 'Câu 2 (Trang 7)',
+        type: 'mcq',
+        question: 'Thành phần nào tham gia bảo vệ cơ thể trước tác nhân gây bệnh?',
+        options: {
+          A: 'Hồng cầu',
+          B: 'Bạch cầu',
+          C: 'Tiểu cầu',
+          D: 'Hemoglobin'
+        },
+        answer: 'B',
+        explain: 'Bạch cầu tham gia miễn dịch, bảo vệ cơ thể chống lại vi khuẩn, virus và tác nhân gây bệnh.'
+      },
+      {
+        id: 'bio-3',
+        subject: 'Sinh học',
+        label: 'Câu 3 (Trang 7)',
+        type: 'mcq',
+        question: 'Thành phần nào có vai trò quan trọng trong đông máu?',
+        options: {
+          A: 'Huyết tương',
+          B: 'Hồng cầu',
+          C: 'Tiểu cầu',
+          D: 'Bạch cầu'
+        },
+        answer: 'C',
+        explain: 'Tiểu cầu tham gia hình thành nút tiểu cầu và quá trình đông máu.'
+      },
+      {
+        id: 'bio-4',
+        subject: 'Sinh học',
+        label: 'Câu 4 (Trang 7)',
+        type: 'mcq',
+        question: 'Thành phần lỏng của máu là gì?',
+        options: {
+          A: 'Hồng cầu',
+          B: 'Tiểu cầu',
+          C: 'Bạch cầu',
+          D: 'Huyết tương'
+        },
+        answer: 'D',
+        explain: 'Huyết tương là chất lỏng màu vàng nhạt chiếm khoảng 55% thể tích máu.'
+      },
+      {
+        id: 'bio-5',
+        subject: 'Sinh học',
+        label: 'Câu 5 (Trang 7)',
+        type: 'mcq',
+        question: 'Hệ tuần hoàn gồm các cơ quan nào?',
+        options: {
+          A: 'Tim và hệ mạch',
+          B: 'Tim và phổi',
+          C: 'Phổi và hệ mạch',
+          D: 'Tim và thận'
+        },
+        answer: 'A',
+        explain: 'Hệ tuần hoàn gồm tim (bơm máu) và hệ mạch (động mạch, mao mạch, tĩnh mạch).'
+      },
+      {
+        id: 'bio-6',
+        subject: 'Sinh học',
+        label: 'Câu 6 (Trang 7)',
+        type: 'mcq',
+        question: 'Mạch máu đưa máu từ tim đến các cơ quan là gì?',
+        options: {
+          A: 'Tĩnh mạch',
+          B: 'Động mạch',
+          C: 'Mao mạch',
+          D: 'Mạch bạch huyết'
+        },
+        answer: 'B',
+        explain: 'Động mạch dẫn máu đi từ tim tới các cơ quan.'
+      },
+      {
+        id: 'bio-7',
+        subject: 'Sinh học',
+        label: 'Câu 7 (Trang 7)',
+        type: 'mcq',
+        question: 'Nơi diễn ra trao đổi chất giữa máu và tế bào chủ yếu là gì?',
+        options: {
+          A: 'Động mạch',
+          B: 'Tĩnh mạch',
+          C: 'Mao mạch',
+          D: 'Tâm nhĩ'
+        },
+        answer: 'C',
+        explain: 'Mao mạch có thành rất mỏng, là nơi trao đổi khí và chất dinh dưỡng với tế bào.'
+      },
+      {
+        id: 'bio-8',
+        subject: 'Sinh học',
+        label: 'Câu 8 (Trang 7)',
+        type: 'mcq',
+        question: 'Vòng tuần hoàn nhỏ đưa máu từ tâm thất phải đến đâu để trao đổi khí?',
+        options: {
+          A: 'Gan',
+          B: 'Thận',
+          C: 'Não',
+          D: 'Phổi'
+        },
+        answer: 'D',
+        explain: 'Vòng tuần hoàn nhỏ đưa máu nghèo O2 từ tâm thất phải lên phổi trao đổi khí rồi về tâm nhĩ trái.'
+      },
+      {
+        id: 'bio-9',
+        subject: 'Sinh học',
+        label: 'Câu 9 (Trang 7)',
+        type: 'mcq',
+        question: 'Máu từ phổi trở về ngăn nào của tim?',
+        options: {
+          A: 'Tâm nhĩ trái',
+          B: 'Tâm nhĩ phải',
+          C: 'Tâm thất trái',
+          D: 'Tâm thất phải'
+        },
+        answer: 'A',
+        explain: 'Tĩnh mạch phổi đưa máu giàu O2 về tâm nhĩ trái.'
+      },
+      {
+        id: 'bio-10',
+        subject: 'Sinh học',
+        label: 'Câu 10 (Trang 7)',
+        type: 'mcq',
+        question: 'Trong hệ nhóm máu ABO, hồng cầu nhóm AB có đặc điểm nào?',
+        options: {
+          A: 'Không có kháng nguyên A, B',
+          B: 'Có cả kháng nguyên A và B',
+          C: 'Chỉ có kháng nguyên A',
+          D: 'Chỉ có kháng nguyên B'
+        },
+        answer: 'B',
+        explain: 'Nhóm máu AB có cả hai kháng nguyên A và B trên hồng cầu.'
+      },
+      {
+        id: 'bio-11',
+        subject: 'Sinh học',
+        label: 'Câu 11 (Trang 7)',
+        type: 'mcq',
+        question: 'Tiêm vaccine giúp phòng bệnh chủ yếu bằng cách nào?',
+        options: {
+          A: 'Tiêu diệt mọi vi sinh vật ngay lập tức',
+          B: 'Thay thế bạch cầu',
+          C: 'Kích thích cơ thể tạo đáp ứng miễn dịch đặc hiệu',
+          D: 'Làm tăng số lượng hồng cầu ngay lập tức'
+        },
+        answer: 'C',
+        explain: 'Vaccine kích thích hệ miễn dịch tạo kháng thể và tế bào nhớ miễn dịch đặc hiệu.'
+      },
+      {
+        id: 'bio-12',
+        subject: 'Sinh học',
+        label: 'Câu 12 (Trang 7)',
+        type: 'mcq',
+        question: 'Kháng thể có khả năng nào?',
+        options: {
+          A: 'Vận chuyển oxygen',
+          B: 'Tạo cục máu đông',
+          C: 'Co bóp đẩy máu',
+          D: 'Liên kết đặc hiệu với kháng nguyên tương ứng'
+        },
+        answer: 'D',
+        explain: 'Kháng thể liên kết đặc hiệu với kháng nguyên tương ứng để vô hiệu hóa tác nhân gây bệnh.'
+      },
+      {
+        id: 'bio-13',
+        subject: 'Sinh học',
+        label: 'Câu 13 (Trang 8)',
+        type: 'mcq',
+        question: 'Vì sao cần kiểm tra sự tương hợp trước khi truyền máu?',
+        options: {
+          A: 'Hạn chế phản ứng ngưng kết và tai biến truyền máu',
+          B: 'Làm tăng nhịp tim',
+          C: 'Tăng huyết áp',
+          D: 'Giảm lượng huyết tương'
+        },
+        answer: 'A',
+        explain: 'Tránh kháng nguyên của máu cho gặp kháng thể tương ứng của máu nhận gây ngưng kết hồng cầu.'
+      },
+      {
+        id: 'bio-14',
+        subject: 'Sinh học',
+        label: 'Câu 14 (Trang 8)',
+        type: 'mcq',
+        question: 'Thói quen nào giúp giảm nguy cơ mắc bệnh tim mạch?',
+        options: {
+          A: 'Hút thuốc lá',
+          B: 'Vận động phù hợp thường xuyên',
+          C: 'Ăn quá mặn',
+          D: 'Thức khuya kéo dài'
+        },
+        answer: 'B',
+        explain: 'Vận động hợp lí giúp tim mạch khỏe mạnh; hút thuốc, ăn mặn, thức khuya làm tăng nguy cơ.'
+      },
+      {
+        id: 'bio-15',
+        subject: 'Sinh học',
+        label: 'Câu 15 (Trang 8)',
+        type: 'mcq',
+        question: 'Khi bị chảy máu do vết cắt nhỏ, việc máu đông có ý nghĩa gì?',
+        options: {
+          A: 'Tăng mất máu',
+          B: 'Ngăn tạo mô mới',
+          C: 'Hạn chế mất máu',
+          D: 'Làm giảm khả năng bảo vệ cơ thể'
+        },
+        answer: 'C',
+        explain: 'Cục máu đông bịt kín vết thương, hạn chế mất máu và ngăn vi sinh vật xâm nhập.'
+      }
+    ];
+
+    // Trạng thái ứng dụng
+    const state = {
+      subject: 'ALL',
+      submitted: false,
+      wrongOnly: false,
+      // Danh sách câu hỏi đã được xáo trộn (kèm thứ tự đáp án mới)
+      activeQuestions: [],
+      // mcqAnswers: { [id]: 'A' | 'B' | 'C' | 'D' } (theo nhãn MỚI sau khi trộn)
+      mcqAnswers: {},
+      // tfAnswers: { [id]: { a: 'Đ' | 'S', ... } }
+      tfAnswers: {}
+    };
+
+    const OPTION_KEYS = ['A', 'B', 'C', 'D'];
+
+    /**
+     * Thuật toán xáo trộn Fisher-Yates (không làm biến đổi mảng gốc)
+     */
+    function shuffleArray(items) {
+      const arr = items.slice();
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    /**
+     * Tạo bộ câu hỏi mới đã xáo trộn thứ tự câu hỏi VÀ thứ tự các đáp án A/B/C/D.
+     * Đồng thời cập nhật lại chữ cái `answer` theo vị trí mới sau khi trộn.
+     */
+    function buildShuffledQuestions() {
+      return shuffleArray(QUESTIONS).map((q) => {
+        if (q.type === 'mcq') {
+          const originalEntries = Object.entries(q.options).map(([origKey, text]) => ({
+            origKey,
+            text,
+            isCorrect: origKey === q.answer
+          }));
+          const shuffledEntries = shuffleArray(originalEntries);
+          const newOptions = {};
+          let newAnswer = q.answer;
+
+          shuffledEntries.forEach((entry, idx) => {
+            const label = OPTION_KEYS[idx];
+            newOptions[label] = entry.text;
+            if (entry.isCorrect) {
+              newAnswer = label;
+            }
+          });
+
+          return {
+            ...q,
+            options: newOptions,
+            answer: newAnswer
+          };
+        }
+
+        // Với câu Đúng/Sai: giữ nguyên key gốc để chấm chính xác nhưng xáo trộn thứ tự hiển thị các ý
+        return {
+          ...q,
+          statements: shuffleArray(q.statements)
+        };
+      });
+    }
+
+    const SUBJECT_BADGE = {
+      'Vật lí': 'bg-sky-100 text-sky-800 border-sky-200',
+      'Hóa học': 'bg-amber-100 text-amber-800 border-amber-200',
+      'Sinh học': 'bg-emerald-100 text-emerald-800 border-emerald-200'
+    };
+
+    function isQuestionAnswered(q) {
+      if (q.type === 'mcq') {
+        return Boolean(state.mcqAnswers[q.id]);
+      }
+      const ans = state.tfAnswers[q.id] || {};
+      return q.statements.every((s) => ans[s.key] === 'Đ' || ans[s.key] === 'S');
+    }
+
+    function isQuestionCorrect(q) {
+      if (q.type === 'mcq') {
+        return state.mcqAnswers[q.id] === q.answer;
+      }
+      const ans = state.tfAnswers[q.id] || {};
+      return q.statements.every((s) => ans[s.key] === s.answer);
+    }
+
+    function formatUserAnswer(q) {
+      if (q.type === 'mcq') {
+        const picked = state.mcqAnswers[q.id];
+        return picked ? `${picked}. ${q.options[picked]}` : 'Chưa chọn';
+      }
+      const ans = state.tfAnswers[q.id] || {};
+      return q.statements
+        .map((s) => `${s.key}): ${ans[s.key] || '—'}`)
+        .join(' | ');
+    }
+
+    function formatCorrectAnswer(q) {
+      if (q.type === 'mcq') {
+        return `${q.answer}. ${q.options[q.answer]}`;
+      }
+      return q.statements.map((s) => `${s.key}): ${s.answer}`).join(' | ');
+    }
+
+    function getFilteredQuestions() {
+      let list = state.activeQuestions;
+      if (state.subject !== 'ALL') {
+        list = list.filter((q) => q.subject === state.subject);
+      }
+      if (state.submitted && state.wrongOnly) {
+        list = list.filter((q) => !isQuestionCorrect(q));
+      }
+      return list;
+    }
+
+    function showNotice(message, type = 'info') {
+      const box = document.getElementById('notice-box');
+      const styles = {
+        info: 'bg-indigo-50 border-indigo-200 text-indigo-800',
+        warn: 'bg-amber-50 border-amber-200 text-amber-900',
+        success: 'bg-emerald-50 border-emerald-200 text-emerald-800'
+      };
+      box.className = `rounded-xl border px-4 py-3 text-sm font-medium ${styles[type] || styles.info}`;
+      box.textContent = message;
+      box.classList.remove('hidden');
+    }
+
+    function hideNotice() {
+      document.getElementById('notice-box').classList.add('hidden');
+    }
+
+    function updateProgress() {
+      const pool = state.subject === 'ALL'
+        ? state.activeQuestions
+        : state.activeQuestions.filter((q) => q.subject === state.subject);
+      const answered = pool.filter(isQuestionAnswered).length;
+      const total = pool.length;
+      const pct = total ? Math.round((answered / total) * 100) : 0;
+
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+      document.getElementById('progress-text').textContent = `Đã làm: ${answered} / ${total}`;
+    }
+
+    function renderFilterButtons() {
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        const active = btn.dataset.subject === state.subject;
+        btn.className = active
+          ? 'filter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-sm'
+          : 'filter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200';
+      });
+    }
+
+    function renderResultPanel() {
+      const panel = document.getElementById('result-panel');
+      const wrongBtn = document.getElementById('toggle-wrong-only-btn');
+
+      if (!state.submitted) {
+        panel.classList.add('hidden');
+        wrongBtn.classList.add('hidden');
+        return;
+      }
+
+      const pool = state.subject === 'ALL'
+        ? state.activeQuestions
+        : state.activeQuestions.filter((q) => q.subject === state.subject);
+      const total = pool.length;
+      const wrongQuestions = pool.filter((q) => !isQuestionCorrect(q));
+      const correctCount = total - wrongQuestions.length;
+      const score = total ? ((correctCount / total) * 10).toFixed(1) : '0.0';
+      const percent = total ? Math.round((correctCount / total) * 100) : 0;
+
+      document.getElementById('result-heading').textContent =
+        state.subject === 'ALL' ? 'Kết quả tổng hợp tất cả môn' : `Kết quả môn ${state.subject}`;
+      document.getElementById('result-sub').textContent =
+        wrongQuestions.length === 0
+          ? 'Tuyệt vời! Bạn đã trả lời đúng toàn bộ câu hỏi trong phạm vi này.'
+          : `Xem lại ${wrongQuestions.length} câu sai bên dưới để củng cố kiến thức.`;
+
+      document.getElementById('stat-correct').textContent = `${correctCount}/${total}`;
+      document.getElementById('stat-score').textContent = score;
+      document.getElementById('stat-percent').textContent = `${percent}%`;
+      document.getElementById('wrong-count').textContent = String(wrongQuestions.length);
+
+      const wrongListEl = document.getElementById('wrong-list');
+      wrongListEl.innerHTML = '';
+
+      if (wrongQuestions.length === 0) {
+        wrongListEl.innerHTML = `
+          <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
+            Không có câu nào sai!
+          </div>
+        `;
+      } else {
+        wrongQuestions.forEach((q) => {
+          const item = document.createElement('div');
+          item.className = 'rounded-xl border border-rose-200 bg-rose-50/70 p-4 space-y-1.5';
+          item.innerHTML = `
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-bold px-2 py-0.5 rounded border ${SUBJECT_BADGE[q.subject]}">${q.subject}</span>
+              <span class="text-xs font-semibold text-slate-600">${q.label}</span>
+            </div>
+            <p class="text-sm font-semibold text-slate-900">${q.question}</p>
+            <div class="text-xs sm:text-sm text-rose-800">
+              <strong>Bạn chọn:</strong> ${formatUserAnswer(q)}
+            </div>
+            <div class="text-xs sm:text-sm text-emerald-800">
+              <strong>Đáp án đúng:</strong> ${formatCorrectAnswer(q)}
+            </div>
+            <div class="text-xs text-slate-600 pt-0.5">
+              <strong>Giải thích:</strong> ${q.explain}
+            </div>
+          `;
+          wrongListEl.appendChild(item);
+        });
+      }
+
+      panel.classList.remove('hidden');
+      wrongBtn.classList.remove('hidden');
+      wrongBtn.textContent = state.wrongOnly ? 'Xem tất cả câu' : 'Chỉ xem câu sai';
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById('questions-container');
+      const list = getFilteredQuestions();
+      document.getElementById('visible-count').textContent = String(list.length);
+      container.innerHTML = '';
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-600">
+            Không có câu hỏi nào phù hợp với bộ lọc hiện tại.
+          </div>
+        `;
+        return;
+      }
+
+      list.forEach((q) => {
+        const correct = state.submitted ? isQuestionCorrect(q) : null;
+        const card = document.createElement('article');
+        let borderClass = 'border-slate-200';
+        if (state.submitted) {
+          borderClass = correct ? 'border-emerald-300 ring-1 ring-emerald-200' : 'border-rose-300 ring-1 ring-rose-200';
+        }
+        card.className = `bg-white rounded-2xl border ${borderClass} p-4 sm:p-5 shadow-xs space-y-3.5`;
+
+        const statusBadge = state.submitted
+          ? correct
+            ? '<span class="ml-auto text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Đúng</span>'
+            : '<span class="ml-auto text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800">Sai</span>'
+          : '';
+
+        let bodyHtml = '';
+
+        if (q.type === 'mcq') {
+          const picked = state.mcqAnswers[q.id];
+          bodyHtml = `<div class="grid grid-cols-1 gap-2">`;
+          Object.entries(q.options).forEach(([key, text]) => {
+            const isPicked = picked === key;
+            const isRightOption = q.answer === key;
+            let optClass = 'border-slate-200 bg-slate-50/60 hover:bg-slate-100 text-slate-800';
+
+            if (!state.submitted) {
+              if (isPicked) {
+                optClass = 'border-indigo-600 bg-indigo-50 text-indigo-950 ring-1 ring-indigo-500';
+              }
+            } else {
+              if (isRightOption) {
+                optClass = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold';
+              } else if (isPicked && !isRightOption) {
+                optClass = 'border-rose-500 bg-rose-50 text-rose-950';
+              } else {
+                optClass = 'border-slate-200 bg-white text-slate-500';
+              }
+            }
+
+            bodyHtml += `
+              <button type="button" data-qid="${q.id}" data-opt="${key}"
+                class="option-card mcq-opt w-full text-left flex items-start gap-3 px-3.5 py-2.5 rounded-xl border ${optClass}">
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg text-xs font-bold border border-current shrink-0 mt-0.5">
+                  ${key}
+                </span>
+                <span class="text-sm leading-snug">${text}</span>
+              </button>
+            `;
+          });
+          bodyHtml += `</div>`;
+        } else {
+          // Đúng / Sai
+          const ans = state.tfAnswers[q.id] || {};
+          bodyHtml = `<div class="space-y-2.5">`;
+          q.statements.forEach((st) => {
+            const userVal = ans[st.key];
+            const stCorrect = state.submitted && userVal === st.answer;
+            const rowBorder = state.submitted
+              ? stCorrect ? 'border-emerald-200 bg-emerald-50/50' : 'border-rose-200 bg-rose-50/50'
+              : 'border-slate-200 bg-slate-50/60';
+
+            const btnStyle = (val) => {
+              const active = userVal === val;
+              if (!state.submitted) {
+                return active
+                  ? 'bg-indigo-600 text-white border-indigo-600'
+                  : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100';
+              }
+              if (st.answer === val) {
+                return 'bg-emerald-600 text-white border-emerald-600';
+              }
+              if (active && st.answer !== val) {
+                return 'bg-rose-600 text-white border-rose-600';
+              }
+              return 'bg-white text-slate-400 border-slate-200';
+            };
+
+            bodyHtml += `
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 rounded-xl border ${rowBorder} px-3.5 py-2.5">
+                <span class="text-sm text-slate-800"><strong>${st.key})</strong> ${st.text}</span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" data-qid="${q.id}" data-key="${st.key}" data-val="Đ"
+                    class="tf-opt px-3 py-1 rounded-lg text-xs font-bold border ${btnStyle('Đ')}">Đúng</button>
+                  <button type="button" data-qid="${q.id}" data-key="${st.key}" data-val="S"
+                    class="tf-opt px-3 py-1 rounded-lg text-xs font-bold border ${btnStyle('S')}">Sai</button>
+                </div>
+              </div>
+            `;
+          });
+          bodyHtml += `</div>`;
+        }
+
+        const explainHtml = state.submitted
+          ? `
+            <div class="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs sm:text-sm text-slate-700">
+              <strong class="text-slate-900">Đáp án đúng:</strong> ${formatCorrectAnswer(q)}<br/>
+              <strong class="text-slate-900">Giải thích:</strong> ${q.explain}
+            </div>
+          `
+          : '';
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-md border ${SUBJECT_BADGE[q.subject]}">${q.subject}</span>
+            <span class="text-xs font-semibold text-slate-500">${q.label}</span>
+            ${statusBadge}
+          </div>
+          <h3 class="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed">${q.question}</h3>
+          ${bodyHtml}
+          ${explainHtml}
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    function renderAll() {
+      renderFilterButtons();
+      updateProgress();
+      renderResultPanel();
+      renderQuestions();
+    }
+
+    function handleSubmit() {
+      const pool = state.subject === 'ALL'
+        ? state.activeQuestions
+        : state.activeQuestions.filter((q) => q.subject === state.subject);
+      const unanswered = pool.filter((q) => !isQuestionAnswered(q)).length;
+      state.submitted = true;
+      state.wrongOnly = false;
+
+      if (unanswered > 0) {
+        showNotice(`Đã nộp bài! Có ${unanswered} câu chưa trả lời được tính là sai.`, 'warn');
+      } else {
+        showNotice('Đã nộp bài thành công! Bạn có thể xem chi tiết câu đúng/sai bên dưới.', 'success');
+      }
+
+      renderAll();
+      document.getElementById('result-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function handleReset(withNotice = false) {
+      state.submitted = false;
+      state.wrongOnly = false;
+      state.mcqAnswers = {};
+      state.tfAnswers = {};
+      state.activeQuestions = buildShuffledQuestions();
+      if (withNotice) {
+        showNotice('Đã xáo trộn mới thứ tự câu hỏi và các đáp án A, B, C, D!', 'info');
+      } else {
+        hideNotice();
+      }
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openConfirmModal() {
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+
+    // Gắn sự kiện
+    document.getElementById('subject-filters').addEventListener('click', (e) => {
+      const btn = e.target.closest('.filter-btn');
+      if (!btn) return;
+      state.subject = btn.dataset.subject;
+      state.wrongOnly = false;
+      renderAll();
+    });
+
+    document.getElementById('questions-container').addEventListener('click', (e) => {
+      if (state.submitted) return;
+
+      const mcqBtn = e.target.closest('.mcq-opt');
+      if (mcqBtn) {
+        const { qid, opt } = mcqBtn.dataset;
+        state.mcqAnswers[qid] = opt;
+        updateProgress();
+        renderQuestions();
+        return;
+      }
+
+      const tfBtn = e.target.closest('.tf-opt');
+      if (tfBtn) {
+        const { qid, key, val } = tfBtn.dataset;
+        if (!state.tfAnswers[qid]) state.tfAnswers[qid] = {};
+        state.tfAnswers[qid][key] = val;
+        updateProgress();
+        renderQuestions();
+      }
+    });
+
+    document.getElementById('submit-btn').addEventListener('click', handleSubmit);
+    document.getElementById('submit-btn-bottom').addEventListener('click', handleSubmit);
+    document.getElementById('reset-btn').addEventListener('click', () => handleReset(true));
+    document.getElementById('reset-btn-bottom').addEventListener('click', () => handleReset(true));
+
+    document.getElementById('shuffle-btn').addEventListener('click', () => {
+      const hasProgress = state.activeQuestions.some(isQuestionAnswered);
+      if (hasProgress && !state.submitted) {
+        openConfirmModal();
+      } else {
+        handleReset(true);
+      }
+    });
+
+    document.getElementById('confirm-cancel-btn').addEventListener('click', closeConfirmModal);
+    document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+      closeConfirmModal();
+      handleReset(true);
+    });
+
+    document.getElementById('toggle-wrong-only-btn').addEventListener('click', () => {
+      state.wrongOnly = !state.wrongOnly;
+      renderAll();
+    });
+
+    // Khởi tạo: xáo trộn đề ngay khi tải trang lần đầu
+    state.activeQuestions = buildShuffledQuestions();
+    renderAll();
+  </script>
+</body>
+</html>
